@@ -2,6 +2,12 @@
 
 一个独立开发的 Windows 中文托盘工具。检测到兼容的 ChatGPT 桌面进程时，默认保持屏幕常亮并阻止系统因空闲睡眠。目标进程全部退出后，自动释放请求。本项目与 OpenAI 无隶属或赞助关系，代码由 AI 辅助编写。
 
+## 直接安装，无需编译
+
+**[下载 Windows x64 安装程序（v1.1.0）](https://github.com/SilentOrbitLab/TrayWakeGuard/releases/download/v1.1.0/TrayWakeGuard-1.1.0-win-x64.exe)**　[发布说明与 SHA-256 校验值](https://github.com/SilentOrbitLab/TrayWakeGuard/releases/tag/v1.1.0)
+
+下载后双击 EXE，选「是」安装并随登录启动，选「否」仅本次试用。适用于 Windows 11 x64，需 .NET Framework 4.8。安装包未签名，Windows 可能提示未知发布者。请核对下载来源及文件校验值。
+
 ## 1.1 新增两种模式
 
 右键托盘月亮图标选择模式。左键单击可暂停或恢复，暂停时选择模式不会自动解除暂停。安装版会记住选择。
