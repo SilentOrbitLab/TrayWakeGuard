@@ -4,6 +4,8 @@
 
 ## 直接安装，无需编译
 
+[MIT License](LICENSE)　[Code signing policy](#code-signing-policy)　[Privacy policy](#privacy-policy)
+
 **[下载 Windows x64 安装程序（v1.1.0）](https://github.com/SilentOrbitLab/TrayWakeGuard/releases/download/v1.1.0/TrayWakeGuard-1.1.0-win-x64.exe)**　[发布说明与 SHA-256 校验值](https://github.com/SilentOrbitLab/TrayWakeGuard/releases/tag/v1.1.0)
 
 下载后双击 EXE，选「是」安装并随登录启动，选「否」仅本次试用。适用于 Windows 11 x64，需 .NET Framework 4.8。安装包未签名，Windows 可能提示未知发布者。请核对下载来源及文件校验值。
@@ -60,3 +62,23 @@
 3. 最小化应用，再关闭到托盘，确认请求仍在。完全退出应用，稍等约两秒再查，请求应消失。重开后请求应恢复。仅退出本工具时也应解除请求。
 
 分享诊断结果前请遮盖设备路径、账户名以及与本工具无关的进程信息。
+
+## Code signing policy
+
+当前版本 v1.1.0 尚未签名。项目计划申请 SignPath Foundation 的免费开源签名支持。只有签名通过验证的版本才会在发布说明中标为已签名。
+
+The current v1.1.0 installer is unsigned. We are seeking support from [SignPath Foundation](https://signpath.org/). The following credit applies only to future releases actually signed through that program.
+
+> Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+[SilentOrbitLab](https://github.com/SilentOrbitLab) maintains the code, reviews contributions and is the designated signing approver. Changes from outside contributors require review before merging. Signing requires manual approval for each release, a verifiable build from the public repository and checks of the product name and version. Only the Tray Wake Guard application is eligible. Test executables and unrelated binaries are excluded.
+
+## Privacy policy
+
+Tray Wake Guard 在本机检查进程、应用包标识和供电状态，仅在本地保存运行偏好及登录启动设置。它不会主动联网，不读取聊天内容，不收集遥测数据。
+
+Tray Wake Guard processes application and power status locally. Its preferences and optional startup registration stay on the device. The application does not transmit information to other systems or collect telemetry. GitHub hosts the repository and downloads under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+## License
+
+本项目采用 [MIT 许可证](LICENSE)。再分发时请保留版权与许可声明。
