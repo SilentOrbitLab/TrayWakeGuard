@@ -27,6 +27,14 @@ namespace TrayWakeGuard {
                 using(var k=Registry.CurrentUser.CreateSubKey(PrefKey)) k.SetValue("Paused",value?1:0,RegistryValueKind.DWord);
             }
         }
+        // New and upgraded installs start in always-on mode unless explicitly changed.
+        internal static bool KeepDisplay {
+            get {return !Installed || !Object.Equals(Registry.GetValue(@"HKEY_CURRENT_USER\"+PrefKey,"KeepDisplay",1),0);}
+            set {
+                if(!Installed)return;
+                using(var k=Registry.CurrentUser.CreateSubKey(PrefKey)) k.SetValue("KeepDisplay",value?1:0,RegistryValueKind.DWord);
+            }
+        }
         internal static bool Startup {
             get {return Object.Equals(Registry.GetValue(@"HKEY_CURRENT_USER\"+RunKey,"TrayWakeGuard",null),Launch);}
             set {
@@ -97,6 +105,7 @@ if([IO.Directory]::GetFileSystemEntries($d).Length -eq 0){[IO.Directory]::Delete
             using(var k=Registry.CurrentUser.OpenSubKey(PrefKey,true)){
                 if(k!=null){
                     k.DeleteValue("Paused",false);
+                    k.DeleteValue("KeepDisplay",false);
                     if(k.ValueCount==0 && k.SubKeyCount==0) Registry.CurrentUser.DeleteSubKey(PrefKey,false);
                 }
             }

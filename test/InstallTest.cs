@@ -19,6 +19,9 @@ class InstallTest {
       Install.Startup=true;Check(Install.Startup);
       Install.Paused=true;Check(Install.Paused);
       Install.Paused=false;Check(!Install.Paused);
+      Check(Install.KeepDisplay);
+      Install.KeepDisplay=false;Check(!Install.KeepDisplay);
+      Install.KeepDisplay=true;Check(Install.KeepDisplay);
       Install.Remove(); return 0;
    }
    string folder=Path.GetDirectoryName(Install.FileName);

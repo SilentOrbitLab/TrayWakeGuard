@@ -93,7 +93,10 @@ namespace TrayWakeGuard {
         [DllImport("kernel32.dll",SetLastError=true)] static extern SafeFileHandle PowerCreateRequest(ref Reason reason);
         [DllImport("kernel32.dll",SetLastError=true)] static extern bool PowerSetRequest(SafeFileHandle h,int type);
         [DllImport("kernel32.dll",SetLastError=true)] static extern bool PowerClearRequest(SafeFileHandle h,int type);
-        const int SystemRequired=1; // Never request display, away mode or execution.
+        // Independent handles keep the SYSTEM request intact when the display mode changes.
+        const int DisplayRequired=0, SystemRequired=1;
+        readonly int type;
+        public SystemRequest(bool display=false) {type=display?DisplayRequired:SystemRequired;}
         SafeFileHandle request;
         public bool Active { get { return request!=null; } }
         public int Error { get; private set; }
@@ -103,16 +106,16 @@ namespace TrayWakeGuard {
             Error=0;
             if(!wanted) {Dispose();return;}
             if(Active) return;
-            var why=new Reason {version=0,flags=1,text="Tray Wake Guard - ChatGPT 正在运行，阻止系统自动睡眠"};
+            var why=new Reason {version=0,flags=1,text=type==DisplayRequired?"Tray Wake Guard - ChatGPT 正在运行，保持屏幕常亮":"Tray Wake Guard - ChatGPT 正在运行，阻止系统自动睡眠"};
             var h=PowerCreateRequest(ref why);
-            if(h.IsInvalid || !PowerSetRequest(h,SystemRequired)) {
+            if(h.IsInvalid || !PowerSetRequest(h,type)) {
                 Error=Marshal.GetLastWin32Error();h.Dispose();return;
             }
             request=h;Acquired++;
         }
         public void Dispose() {
             if(request==null)return;
-            if(PowerClearRequest(request,SystemRequired)) Cleared++;
+            if(PowerClearRequest(request,type)) Cleared++;
             else Error=Marshal.GetLastWin32Error();
             request.Dispose();request=null; // Final handle closure also releases on abnormal exit.
         }
@@ -124,19 +127,24 @@ namespace TrayWakeGuard {
         [DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out Battery b);
         public readonly DesktopProbe Probe=new DesktopProbe();
         public readonly SystemRequest Power=new SystemRequest();
-        public bool Enabled=true, Suspended, Running, Critical, OnBattery;
+        public readonly SystemRequest Screen=new SystemRequest(true);
+        public bool Enabled=true, KeepDisplay=true, Suspended, Running, Critical, OnBattery;
+        public void Release() {Screen.Dispose();Power.Dispose();}
         public static bool Low(byte ac,byte flags,byte percent) {
             return ac!=1 && (percent<=5 || (flags!=255 && (flags&4)!=0));
         }
         public void Refresh() {
-            if(Suspended) {Power.Dispose();return;}
+            if(Suspended) {Release();return;}
             Running=Probe.Running();
             Battery b;
             bool got=GetSystemPowerStatus(out b);
             Critical=got && Low(b.ac,b.flags,b.percent);
             OnBattery=got && b.ac==0;
-            Power.Update(Running && Enabled && !Critical);
+            bool needed=Running && Enabled && !Critical;
+            if(!needed || !KeepDisplay) Screen.Update(false);
+            Power.Update(needed);
+            if(needed && KeepDisplay) Screen.Update(Power.Active);
         }
-        public void Dispose() {Power.Dispose();Probe.Dispose();}
+        public void Dispose() {Release();Probe.Dispose();}
     }
 }
